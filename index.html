@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Факт или Фейк</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%' stop-color='%2300e5ff'/%3E%3Cstop offset='55%' stop-color='%237c3cff'/%3E%3Cstop offset='100%' stop-color='%23ff3d9a'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='10' result='blur'/%3E%3CfeMerge%3E%3CfeMergeNode in='blur'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='%2308091a'/%3E%3Ccircle cx='110' cy='95' r='120' fill='%2300e5ff' opacity='.25'/%3E%3Ccircle cx='410' cy='100' r='130' fill='%23ff3d9a' opacity='.22'/%3E%3Crect x='86' y='86' width='340' height='340' rx='82' fill='url(%23g)' filter='url(%23glow)'/%3E%3Ctext x='256' y='315' text-anchor='middle' font-family='Arial, sans-serif' font-size='230' font-weight='900' fill='white'%3E?%3C/text%3E%3Ctext x='256' y='396' text-anchor='middle' font-family='Arial, sans-serif' font-size='42' font-weight='900' fill='white'%3EФАКТ%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;font-family:Arial,sans-serif;color:white;min-height:100vh;padding:20px;
+display:flex;justify-content:center;align-items:center;overflow:hidden;
+background:radial-gradient(circle at 20% 15%,rgba(0,255,255,.22),transparent 30%),
+radial-gradient(circle at 80% 15%,rgba(180,0,255,.22),transparent 32%),
+linear-gradient(135deg,#08091a,#151a3d,#070816);
+}
+body:before{
+content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px);
+background-size:34px 34px;opacity:.22;animation:move 14s linear infinite;pointer-events:none
+}
+@keyframes move{from{transform:translateY(0)}to{transform:translateY(34px)}}
+.card{
+width:100%;max-width:540px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);
+border-radius:30px;padding:24px;text-align:center;box-shadow:0 0 36px rgba(0,255,255,.16), inset 0 0 25px rgba(255,255,255,.03);
+backdrop-filter:blur(14px);position:relative;transition:.25s
+}
+.card.good{box-shadow:0 0 55px rgba(0,255,170,.45);animation:pulse .28s ease}
+.card.bad{box-shadow:0 0 55px rgba(255,60,130,.5);animation:shake .35s ease}
+@keyframes pulse{50%{transform:scale(1.025)}}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+h1{font-size:50px;margin:12px 0;text-shadow:0 0 20px cyan;line-height:1}
+.question{font-size:29px;min-height:140px;display:flex;align-items:center;justify-content:center;line-height:1.25;margin:18px 0;font-weight:800}
+.stats{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:rgba(255,255,255,.08);padding:10px;border-radius:18px;font-size:14px}
+.stat b{font-size:22px}
+.timer{height:11px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:18px 0}
+.bar{height:100%;width:100%;background:linear-gradient(90deg,#00f5ff,#ad00ff);box-shadow:0 0 16px cyan}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;padding:18px;border-radius:20px;font-size:20px;color:white;font-weight:900;cursor:pointer;transition:.12s}
+button:active{transform:scale(.96)}
+.true{background:linear-gradient(135deg,#00e676,#00b0ff)}
+.false{background:linear-gradient(135deg,#ff4081,#7c4dff)}
+.play{width:100%;margin-top:18px;background:linear-gradient(135deg,#00b0ff,#7c4dff)}
+.hidden{display:none}
+#correct{color:#8fffd2;font-weight:900;font-size:20px}
+#fact{color:#dce3ff;line-height:1.5}
+.badge{display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(0,255,255,.1);border:1px solid rgba(0,255,255,.25);color:#cfffff;margin-bottom:8px}
+.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;text-shadow:0 0 20px white;pointer-events:none;animation:pop .55s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-45%) scale(.7)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-95%) scale(1.15)}}
+.record{font-size:26px;color:#ffe66d;text-shadow:0 0 18px #ffe66d;font-weight:900;margin:8px 0}
+.small{color:#bbc4ff;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+
+<div id="splash">
+<div class="logoCircle">?</div>
+<h1>Факт<br>или Фейк</h1>
+<p class="small">Загрузка фактов...</p>
+<div class="loader"><span></span></div>
+</div>
+
+<div id="menu" class="hidden">
+<div class="logoCircle smallLogo">?</div>
+<h1>Факт<br>или Фейк</h1>
+<p class="small">100 вопросов, комбо, рекорд и glow-эффекты ✨</p>
+<button class="play" onclick="startGame()">Играть</button>
+</div>
+
+<div id="game" class="hidden">
+<div class="stats">
+<div class="stat">Очки<br><b id="score">0</b></div>
+<div class="stat">Комбо<br><b id="combo">0</b></div>
+<div class="stat">Рекорд<br><b id="best">0</b></div>
+</div>
+<div class="timer"><div class="bar" id="bar"></div></div>
+<div class="badge">Осталось: <span id="left">100</span></div>
+<div class="question" id="question"></div>
+<div class="buttons">
+<button class="true" onclick="answer(true)">Правда</button>
+<button class="false" onclick="answer(false)">Ложь</button>
+</div>
+</div>
+
+<div id="result" class="hidden">
+<h2 id="resultTitle">Игра окончена</h2>
+<div id="recordMsg" class="record hidden">🏆 НОВЫЙ РЕКОРД!</div>
+<div class="resultScore" id="finalBigScore">0</div>
+<p class="resultHint">Твой результат</p>
+<p id="correct"></p>
+<p id="fact"></p>
+<div class="stats">
+<div class="stat">Очки<br><b id="finalScore">0</b></div>
+<div class="stat">Макс. комбо<br><b id="finalCombo">0</b></div>
+<div class="stat">Рекорд<br><b id="finalBest">0</b></div>
+</div>
+<button class="play" onclick="startGame()">Играть снова</button>
+</div>
+</div>
+
+<script>
+const allQuestions = [{"question": "У осьминога три сердца", "answer": true, "fact": "У осьминога два жаберных сердца и одно системное."}, {"question": "У страусов самые большие глаза среди сухопутных животных", "answer": true, "fact": "Диаметр глаза страуса может достигать примерно 5 сантиметров."}, {"question": "Летучие мыши слепы", "answer": false, "fact": "Летучие мыши видят, а некоторые виды видят даже лучше людей."}, {"question": "Крокодилы плачут, когда едят жертву", "answer": true, "fact": "Слёзы появляются из-за физиологических процессов, а не из-за жалости."}, {"question": "У пчёл есть волосы на глазах", "answer": true, "fact": "Волоски на глазах помогают пчёлам собирать и удерживать пыльцу."}, {"question": "Слоны не умеют прыгать", "answer": true, "fact": "Из-за большого веса и строения тела слоны не прыгают."}, {"question": "Акулы спят на дне океана", "answer": false, "fact": "Некоторые акулы отдыхают в движении, чтобы вода проходила через жабры."}, {"question": "Хамелеоны меняют цвет только для маскировки", "answer": false, "fact": "Они меняют цвет также для общения и регулирования температуры."}, {"question": "У жирафа чёрный язык", "answer": true, "fact": "Тёмный язык помогает защищаться от солнечных ожогов."}, {"question": "Кошки мурлыкают только когда счастливы", "answer": false, "fact": "Кошки могут мурлыкать также от боли, стресса или страха."}, {"question": "Сердце человека перекачивает за день около 7000 литров крови", "answer": true, "fact": "В среднем сердце перекачивает примерно 7500–8000 литров крови в сутки."}, {"question": "Ногти на руках растут быстрее, чем на ногах", "answer": true, "fact": "Ногти на руках обычно растут примерно в 2–3 раза быстрее."}, {"question": "Человек может дышать и глотать одновременно", "answer": false, "fact": "У взрослых людей дыхание и глотание обычно не происходят одновременно."}, {"question": "У младенцев около 300 костей, у взрослых 206", "answer": true, "fact": "С возрастом некоторые кости срастаются, поэтому их становится меньше."}, {"question": "Глаза человека растут всю жизнь", "answer": false, "fact": "Глаза почти достигают взрослого размера уже в раннем детстве."}, {"question": "Кислота в желудке может растворить бритву", "answer": true, "fact": "Желудочная кислота очень сильная, но проверять это опасно."}, {"question": "Человек моргает около 15–20 раз в минуту", "answer": true, "fact": "Моргание помогает увлажнять и защищать глаза."}, {"question": "Мозг человека работает только на 10%", "answer": false, "fact": "Это миф: мозг использует разные области для разных задач."}, {"question": "У правшей чаще доминирует левое полушарие", "answer": true, "fact": "У большинства правшей речевые функции чаще связаны с левым полушарием."}, {"question": "Человек может прожить без еды дольше, чем без сна", "answer": true, "fact": "Без еды человек может прожить недели, а без сна — значительно меньше."}, {"question": "Ананас ест вас, пока вы едите ананас", "answer": true, "fact": "Ананас содержит бромелайн, который расщепляет белки."}, {"question": "В мёде есть природный антисептик", "answer": true, "fact": "В мёде может образовываться перекись водорода в малых количествах."}, {"question": "Картошку фри изобрели во Франции", "answer": false, "fact": "Считается, что картошка фри, вероятно, появилась в Бельгии."}, {"question": "Слово «кофеин» связано с кофе", "answer": true, "fact": "Кофеин получил название от кофе, из которого его впервые выделили."}, {"question": "Арбуз — это ягода", "answer": true, "fact": "С точки зрения ботаники арбуз относится к особому типу ягод."}, {"question": "Белый шоколад — это настоящий шоколад", "answer": false, "fact": "В белом шоколаде нет какао-порошка, только какао-масло."}, {"question": "Белый шоколад обычно не содержит какао-порошка", "answer": true, "fact": "В нём есть какао-масло, но нет тёртого какао или какао-порошка."}, {"question": "Помидор — это фрукт с точки зрения ботаники", "answer": true, "fact": "Ботанически помидор считается плодом, а точнее ягодой."}, {"question": "Сыр с плесенью изобрели случайно", "answer": true, "fact": "По легенде, сыр оставили в пещере, где он покрылся благородной плесенью."}, {"question": "В Японии икру лосося называют икура", "answer": true, "fact": "Слово «икура» пришло в японский язык из русского слова «икра»."}, {"question": "Клеопатра жила ближе к первой пиццерии, чем к строительству пирамид", "answer": true, "fact": "Клеопатра жила намного ближе к нашему времени, чем к строительству пирамид Гизы."}, {"question": "В Англии разрешено стрелять из лука в валлийца в воскресенье", "answer": false, "fact": "Это городская легенда, а не действующий закон."}, {"question": "Наполеон Бонапарт боялся кошек", "answer": false, "fact": "Достоверных подтверждений этой популярной легенде нет."}, {"question": "Первая пицца была без помидоров", "answer": true, "fact": "Помидоры появились в Европе после открытия Америки."}, {"question": "Ваниль — это орхидея", "answer": true, "fact": "Ваниль получают из плодов орхидей рода Vanilla."}, {"question": "Стекло — это очень медленная жидкость", "answer": false, "fact": "Стекло — аморфное твёрдое тело, а не жидкость."}, {"question": "В Австралии была война с птицами, и люди проиграли", "answer": true, "fact": "В 1932 году австралийские военные пытались бороться с эму и потерпели неудачу."}, {"question": "Египетские пирамиды построили рабы", "answer": false, "fact": "Сейчас считается, что пирамиды строили организованные рабочие артели."}, {"question": "Пенициллин открыли случайно", "answer": true, "fact": "Александр Флеминг заметил, что плесень уничтожила бактерии в чашке."}, {"question": "Бамбук может вырасти на метр за сутки", "answer": true, "fact": "Некоторые виды бамбука растут чрезвычайно быстро."}, {"question": "В яблоке больше сахара, чем в коле", "answer": false, "fact": "В банке колы обычно значительно больше сахара, чем в одном яблоке."}, {"question": "Существует страх арахисового масла, прилипшего к нёбу", "answer": true, "fact": "Эту фобию называют арахибутирофобией."}, {"question": "Шотландия выбрала единорога своим национальным животным", "answer": true, "fact": "Единорог давно используется в шотландской геральдике как символ силы и независимости."}, {"question": "У Пиноккио в оригинале было другое имя", "answer": false, "fact": "В оригинальной истории персонаж уже назывался Пиноккио."}, {"question": "В Японии есть остров кроликов", "answer": true, "fact": "Остров Окуносима известен большим количеством кроликов."}, {"question": "У диснеевских принцесс есть лицензия на убийство", "answer": false, "fact": "Это интернет-шутка, а не настоящий факт."}, {"question": "На Аляске есть город, который почти весь живёт в одном здании", "answer": true, "fact": "В городе Уиттиер многие жители живут в одном большом здании."}, {"question": "Самое популярное имя в мире — Мухаммед", "answer": true, "fact": "Имя Мухаммед и его варианты часто называют одними из самых распространённых в мире."}, {"question": "Можно купить сувенирный титул лорда в Шотландии", "answer": true, "fact": "Такие титулы продаются как сувениры, но не дают настоящих дворянских прав."}, {"question": "Один из первых фильмов ужасов сняли в 1896 году", "answer": true, "fact": "Фильм Жоржа Мельеса «Замок дьявола» часто называют ранним примером хоррора."}, {"question": "Первый компьютерный вирус был создан для Mac", "answer": true, "fact": "Elk Cloner 1982 года заражал компьютеры Apple II."}, {"question": "Bluetooth назван в честь викинга", "answer": true, "fact": "Название связано с королём Харальдом Синезубым."}, {"question": "Клавишу Scroll Lock до сих пор активно используют хакеры", "answer": false, "fact": "Scroll Lock почти нигде не используется в обычной работе."}, {"question": "Первый в мире сайт до сих пор работает", "answer": true, "fact": "Первый сайт CERN доступен по адресу info.cern.ch."}, {"question": "Символ @ выбрали для email, потому что так называли кошку", "answer": false, "fact": "Символ @ выбрали, потому что он редко встречался в именах."}, {"question": "Видеоигра «Тетрис» была создана в СССР", "answer": true, "fact": "Тетрис создал Алексей Пажитнов в 1984 году."}, {"question": "Джойстик Atari 2600 был квадратным", "answer": true, "fact": "Классический джойстик Atari имел квадратное основание."}, {"question": "Первым программистом в истории была женщина", "answer": true, "fact": "Ада Лавлейс считается первым программистом в истории."}, {"question": "QR-код придумали для отслеживания деталей авто", "answer": true, "fact": "QR-код разработала компания Denso Wave в 1994 году."}, {"question": "Микроволновую печь изобрели случайно", "answer": true, "fact": "Инженер заметил, что микроволны растопили шоколад в кармане."}, {"question": "На Венере один день длиннее года", "answer": true, "fact": "Сутки на Венере длятся около 243 земных дней, а год — около 225."}, {"question": "Космонавты на МКС видят 16 рассветов в сутки", "answer": true, "fact": "МКС облетает Землю примерно 16 раз за сутки."}, {"question": "В космосе нет гравитации", "answer": false, "fact": "Гравитация есть везде, но на орбите ощущается микрогравитация."}, {"question": "Пояс астероидов выглядит как плотное поле камней", "answer": false, "fact": "На самом деле расстояния между астероидами огромные."}, {"question": "Юпитер мог стать второй звездой", "answer": false, "fact": "Юпитеру не хватает огромного количества массы, чтобы стать звездой."}, {"question": "На Луне есть вода в виде льда", "answer": true, "fact": "Вода в виде льда обнаружена в постоянно затенённых областях Луны."}, {"question": "Пульсары могут вращаться сотни раз в секунду", "answer": true, "fact": "Некоторые пульсары вращаются сотни раз в секунду."}, {"question": "Космос пахнет горелым мясом", "answer": true, "fact": "Некоторые астронавты описывали запах на скафандрах как жжёный или металлический."}, {"question": "Запаха в космосе не существует вообще", "answer": false, "fact": "Молекулы могут оставаться на поверхностях, например на скафандре."}, {"question": "На Европе может быть больше воды, чем на Земле", "answer": true, "fact": "Подо льдом спутника Юпитера Европы может скрываться огромный океан."}, {"question": "Во Франции нельзя назвать свинью именем Наполеон", "answer": false, "fact": "Это популярная городская легенда, но надёжных подтверждений такого закона нет."}, {"question": "В Японии можно арендовать человека для объятий", "answer": true, "fact": "В Японии существуют сервисы платного общения и объятий."}, {"question": "В Канаде запрещено иметь больше 3 питомцев в одной квартире", "answer": false, "fact": "Такие правила зависят от города, дома или провинции."}, {"question": "В Австралии разрешено украсть интернет-пароль", "answer": false, "fact": "Несанкционированный доступ к чужим сетям может быть наказуемым."}, {"question": "Некоторые духи стоят дороже квартиры", "answer": true, "fact": "Рекордные парфюмы могут стоить больше миллиона долларов из-за драгоценных флаконов."}, {"question": "В США можно законно купить металлоискатель и искать сокровища", "answer": true, "fact": "Это возможно, но правила сильно зависят от места и законов штата."}, {"question": "Самый короткий коммерческий перелёт длится около минуты", "answer": true, "fact": "Такой маршрут существует между шотландскими островами."}, {"question": "В Японии есть остров, известный своими кроликами", "answer": true, "fact": "Остров Окуносима часто называют «островом кроликов»."}, {"question": "В Швейцарии можно купить золото из автомата", "answer": true, "fact": "В некоторых местах устанавливали автоматы по продаже золота."}, {"question": "Самая старая компания в мире — строительная фирма из Японии", "answer": true, "fact": "Kongo Gumi была основана в 578 году."}, {"question": "Эйнштейн провалил математику в школе", "answer": false, "fact": "Это миф: Эйнштейн хорошо разбирался в математике уже в юности."}, {"question": "Моцарт писал музыку с помощью игральных костей", "answer": true, "fact": "Существуют музыкальные игры, где фрагменты композиции выбирались броском костей."}, {"question": "Мэрилин Монро была членом компартии", "answer": false, "fact": "Это распространённая легенда без надёжного подтверждения."}, {"question": "Актёрам «Игры престолов» иногда скрывали детали сюжета", "answer": true, "fact": "Создатели могли ограничивать информацию, чтобы избежать спойлеров."}, {"question": "Леонардо да Винчи придумал ножницы", "answer": false, "fact": "Ножницы существовали задолго до Леонардо, ещё в древних цивилизациях."}, {"question": "Джим Керри бросил школу в 8 лет", "answer": false, "fact": "Он начал работать рано, но не бросал школу в 8 лет."}, {"question": "Стив Джобс не был профессиональным программистом", "answer": true, "fact": "Он был известен как визионер, предприниматель и дизайнер продукта."}, {"question": "Роберт Паттинсон критиковал «Сумерки»", "answer": true, "fact": "Паттинсон не раз иронично отзывался о франшизе."}, {"question": "Джоан Роулинг придумала Гарри Поттера во время задержки поезда", "answer": true, "fact": "Идея Гарри Поттера пришла ей во время поездки на поезде."}, {"question": "Агата Кристи пропала на 11 дней", "answer": true, "fact": "В 1926 году писательница исчезла, и её искали по всей Англии."}, {"question": "Существует фобия страха длинных слов", "answer": true, "fact": "Её шутливо называют гиппопотомонстросескиппедалофобией."}, {"question": "Человек не может удерживать дыхание и строить планы одновременно", "answer": false, "fact": "Это возможно, хотя сложные задачи могут отвлекать внимание."}, {"question": "Мы чаще запоминаем плохие события, чем хорошие", "answer": true, "fact": "Негативные события часто сильнее удерживают внимание и память."}, {"question": "Сон в носках помогает заснуть быстрее", "answer": true, "fact": "Тёплые ноги помогают телу регулировать температуру перед сном."}, {"question": "Смартфон под подушкой заряжается от мыслей", "answer": false, "fact": "Это интернет-шутка: мысли не заряжают аккумулятор."}, {"question": "Смех может снижать уровень стресса", "answer": true, "fact": "Смех помогает расслабиться и может уменьшать ощущение напряжения."}, {"question": "Разговор с самим собой может помогать организовать мысли", "answer": true, "fact": "Самопроговаривание помогает некоторым людям концентрироваться и решать задачи."}, {"question": "Бананы слегка радиоактивны", "answer": true, "fact": "В бананах есть калий-40, но его количество безопасно."}, {"question": "Коровы могут точно предсказывать дождь", "answer": false, "fact": "Поведение коров может меняться из-за погоды, но точного предсказания дождя нет."}, {"question": "Эмоции могут влиять на запах тела", "answer": true, "fact": "Стресс и сильные эмоции могут менять химический состав пота."}];
+let deck=[], current=null, score=0, combo=0, maxCombo=0, timer=null, time=10, locked=false;
+let best = Number(localStorage.getItem("factFakeBestV3") || 0);
+document.getElementById("best").innerText = best;
+setTimeout(() => {
+  screen("menu");
+}, 1400);
+
+function shuffle(array){
+ const arr=[...array];
+ for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+ return arr;
+}
+function beep(type){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(); const gain=ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type="sine";
+  osc.frequency.value = type==="good" ? 720 : type==="bad" ? 180 : 420;
+  gain.gain.value=.045; osc.start();
+  gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+.16);
+  osc.stop(ctx.currentTime+.17);
+ }catch(e){}
+}
+function screen(id){
+ ["splash","menu","game","result"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function startGame(){
+ deck=shuffle(allQuestions); score=0; combo=0; maxCombo=0; locked=false;
+ document.getElementById("recordMsg").classList.add("hidden");
+ screen("game"); nextQuestion();
+}
+function nextQuestion(){
+ locked=false;
+ if(deck.length===0) deck=shuffle(allQuestions);
+ current=deck.pop();
+ document.getElementById("question").innerText=current.question;
+ updateStats();
+ clearInterval(timer); time=10; document.getElementById("bar").style.width="100%";
+ timer=setInterval(()=>{
+  time-=.1; document.getElementById("bar").style.width=Math.max(0,time*10)+"%";
+  if(time<=0) gameOver("Время вышло");
+ },100);
+}
+function answer(value){
+ if(locked) return; locked=true; clearInterval(timer);
+ const card=document.getElementById("card");
+ if(value===current.answer){
+  combo++; maxCombo=Math.max(maxCombo,combo); score += combo>=10?30:combo>=5?20:10;
+  updateStats(); beep("good"); card.classList.add("good"); pop("+10");
+  setTimeout(()=>{card.classList.remove("good"); nextQuestion();},520);
+ }else{
+  beep("bad"); card.classList.add("bad"); setTimeout(()=>{card.classList.remove("bad"); gameOver("Неправильно");},420);
+ }
+}
+function pop(text){
+ const p=document.createElement("div"); p.className="pop"; p.innerText=text; document.getElementById("card").appendChild(p);
+ setTimeout(()=>p.remove(),600);
+}
+function updateStats(){
+ document.getElementById("score").innerText=score;
+ document.getElementById("combo").innerText=combo;
+ document.getElementById("best").innerText=best;
+ document.getElementById("left").innerText=deck.length;
+}
+function gameOver(title){
+ clearInterval(timer);
+ const newRecord = score > best;
+ if(newRecord){best=score; localStorage.setItem("factFakeBestV3",best);}
+ document.getElementById("resultTitle").innerText=title || "Игра окончена";
+ document.getElementById("recordMsg").classList.toggle("hidden", !newRecord);
+ document.getElementById("correct").innerText="Правильный ответ: "+(current.answer?"Правда":"Ложь");
+ document.getElementById("fact").innerText=current.fact;
+ document.getElementById("finalBigScore").innerText=score;
+ document.getElementById("finalScore").innerText=score;
+ document.getElementById("finalCombo").innerText=maxCombo;
+ document.getElementById("finalBest").innerText=best;
+ screen("result");
+}
+</script>
+</body>
+</html>
